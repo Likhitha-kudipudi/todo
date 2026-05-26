@@ -1,0 +1,160 @@
+<!doctype html>
+<html>
+  <head>
+     <title>TodoList-App</title>
+    <style>
+      body {
+        font-family: Arial;
+        background: #d4d1c3;
+        display: flex;
+        justify-content: center;
+        margin-top: 50px;
+      }
+      .container {
+        background: #8b877c;
+        padding: 20px;
+        width: 380px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #a79182;
+      }
+      h1 {
+        text-align: center;
+        color: white;
+      }
+      .input-section {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      input,
+      select {
+        padding: 10px;
+        border: none;
+        border-radius: 5px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      button {
+        padding: 10px;
+        background: #c5a495;
+        color: #844c32;
+        border: none;
+        cursor: pointer;
+        border-radius: 5px;
+        font-weight: bold;
+      }
+      button:hover {
+        background: #d8b5a5;
+      }
+      .task {
+        background: #844c32;
+        color: white;
+        margin-top: 10px;
+        padding: 12px;
+        border-radius: 5px;
+      }
+      .task h3 {
+        margin: 5px 0;
+      }
+      .task p {
+        margin: 5px 0;
+      }
+      .delete {
+        background: #845253;
+        color: white;
+        border: none;
+        padding: 6px 10px;
+        border-radius: 5px;
+        margin-top: 8px;
+        cursor: pointer;
+      }
+      .count {
+        color: white;
+        margin-top: 15px;
+        font-weight: bold;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Todo List</h1>
+      <div class="input-section">
+        <input type="text" id="taskInput" placeholder="Enter task" />
+        <select id="category">
+          <option value="Study">Study</option>
+          <option value="Work">Work</option>
+          <option value="Personal">Personal</option>
+        </select>
+        <button onclick="addTask()">Add Task</button>
+        <select id="filter" onchange="filterTasks()">
+          <option value="All">Show All</option>
+          <option value="Study">Study</option>
+          <option value="Work">Work</option>
+          <option value="Personal">Personal</option>
+        </select>
+      </div>
+      <div class="count" id="count"></div>
+      <div id="taskList"></div>
+    </div>
+    <script>
+      let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+      displayTasks(tasks);
+      function addTask() {
+        let input = document.getElementById("taskInput");
+        let taskName = input.value;
+        let category = document.getElementById("category").value;
+        if (taskName === "") {
+          alert("Enter a task");
+          return;
+        }
+        let taskObject = {
+          id: tasks.length + 1,
+          name: taskName,
+          description: category,
+        };
+        tasks.push(taskObject);
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+        displayTasks(tasks);
+        input.value = "";
+      }
+      function displayTasks(data) {
+        let output = data
+          .map(
+            (task, index) => `
+        <div class="task">
+          <h3>${task.name}</h3>
+          <p>ID : ${task.id}</p>
+          <p>Category : ${task.description}</p>
+          <button class="delete"
+                  onclick="deleteTask(${index})">
+
+            Delete
+          </button>
+        </div>
+      `,
+          )
+          .join("");
+        document.getElementById("taskList").innerHTML = output;
+        document.getElementById("count").innerHTML =
+          "Total Tasks : " + data.length;
+      }
+      function deleteTask(index) {
+        tasks.splice(index, 1);
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+        displayTasks(tasks);
+      }
+      function filterTasks() {
+        let value = document.getElementById("filter").value;
+        if (value === "All") {
+          displayTasks(tasks);
+        } else {
+          let filteredTasks = tasks.filter(
+            (task) => task.description === value,
+          );
+          displayTasks(filteredTasks);
+        }
+      }
+    </script>
+  </body>
+</html>
